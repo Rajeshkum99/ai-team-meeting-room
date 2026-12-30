@@ -86,11 +86,11 @@ npm run preview
 Download ready-to-install packages directly over HTTPS:
 
 - **Android (`AI-Team-Meeting-Room.apk`, ~194 KB):**
-  - **[Download AI-Team-Meeting-Room.apk](https://rajeshkum99.github.io/ai-team-meeting-room/downloads/AI-Team-Meeting-Room.apk)**
+  - **[Download AI-Team-Meeting-Room.apk](https://raw.githubusercontent.com/Rajeshkum99/ai-team-meeting-room/gh-pages/downloads/AI-Team-Meeting-Room.apk)**
   - Native Android app (Android 7.0+ / API 24–35) with **3D bear mascot launcher icon**, dark status/navigation bars, native **Camera + Microphone permissions**, and a built-in **native Android `SpeechRecognizer` + `TextToSpeech` voice bridge** (`window.AndroidSpeech`) so voice conversation works directly inside the app!
   - Download the `.apk` on your phone → tap to install (allow *"Install unknown apps"* if prompted) → open **AI Meeting Room** → grant Camera & Microphone permissions.
 - **Windows 10/11 (`AI-Team-Meeting-Room-Setup.exe`, ~1.9 MB):**
-  - **[Download AI-Team-Meeting-Room-Setup.exe](https://rajeshkum99.github.io/ai-team-meeting-room/downloads/AI-Team-Meeting-Room-Setup.exe)**
+  - **[Download AI-Team-Meeting-Room-Setup.exe](https://raw.githubusercontent.com/Rajeshkum99/ai-team-meeting-room/gh-pages/downloads/AI-Team-Meeting-Room-Setup.exe)**
   - Native 64-bit Windows installer & desktop launcher with embedded mascot icon.
   - Double-click to install to `%LOCALAPPDATA%\AITeamMeetingRoom\`, add **Desktop + Start Menu shortcuts**, and open **AI Team Meeting Room** in its own chromeless app window (uses Microsoft Edge or Google Chrome for full Windows camera, microphone, Speech-to-Text, Text-to-Speech, and Gemini Live support).
   - Run **Uninstall AI Team Meeting Room** from the Start Menu (or run with `--uninstall`) to remove cleanly.
