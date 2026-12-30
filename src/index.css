@@ -1,0 +1,275 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --surface-outer: #050608;
+  --surface-frame: #0c0e12;
+  --surface-card: #161920;
+  --surface-card-hover: #1c2029;
+  --surface-caption: #13161d;
+  --surface-elevated: #20242e;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --text-primary: #f5f7fa;
+  --text-secondary: #98a2b3;
+  --text-muted: #6b7280;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.16);
+  --scrollbar-track: transparent;
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .caption-scroll::-webkit-scrollbar,
+  .drawer-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .caption-scroll::-webkit-scrollbar-thumb,
+  .drawer-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+  .caption-scroll::-webkit-scrollbar-track,
+  .drawer-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  min-height: 100dvh;
+  margin: 0;
+  background-color: var(--surface-outer);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.phone-frame {
+  height: 100dvh;
+  max-height: 100dvh;
+  background-color: var(--surface-frame);
+}
+
+@media (min-width: 640px) {
+  .phone-frame {
+    height: min(860px, calc(100dvh - 32px));
+    max-height: min(860px, calc(100dvh - 32px));
+  }
+}
+
+.safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+  padding-bottom: max(0.875rem, env(safe-area-inset-bottom));
+}
+
+/* Native dialog modal scroll containment & styling */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto 0 0 0;
+  max-width: 430px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--text-primary);
+}
+
+@media (min-width: 640px) {
+  dialog:modal {
+    margin: auto;
+  }
+}
+
+dialog::backdrop {
+  background: rgba(2, 4, 8, 0.72);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Popover fallback for browsers without native :popover-open */
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+/* Agent active ring glow pulse */
+@keyframes agent-ring-pulse {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.012);
+  }
+}
+
+.agent-glow-ring {
+  opacity: 0.92;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .agent-glow-ring-animated {
+    animation: agent-ring-pulse 1.8s ease-in-out infinite;
+  }
+  .avatar-talking {
+    animation: avatar-talk-bob 1.15s ease-in-out infinite;
+  }
+}
+
+@keyframes avatar-talk-bob {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.03);
+  }
+}
+
+/* Three-dot speaking/thinking wave indicator */
+@keyframes dot-wave {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0) scale(0.85);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2.5px) scale(1);
+  }
+}
+
+.speaking-dot {
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .speaking-dot {
+    animation: dot-wave 1.15s ease-in-out infinite;
+  }
+  .speaking-dot:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+  .speaking-dot:nth-child(3) {
+    animation-delay: 0.32s;
+  }
+}
+
+/* Subtle live dot next to meeting timer */
+@keyframes live-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot {
+    animation: live-dot-pulse 2s ease-in-out infinite;
+  }
+}
+
+/* Mic listening ripple */
+@keyframes mic-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mic-listening-ring {
+    animation: mic-pulse 1.4s ease-out infinite;
+  }
+}
+
+/* Floating emoji burst */
+@keyframes emoji-float-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.6);
+  }
+  16% {
+    opacity: 1;
+    transform: translate3d(var(--drift-x, 0px), -14px, 0) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift-x-end, 10px), -135px, 0) scale(0.95);
+  }
+}
+
+.floating-emoji {
+  animation: emoji-float-up 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-emoji {
+    animation-duration: 0.6s;
+  }
+}
+
+/* Smooth blinking caret for streaming captions */
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.stream-caret {
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stream-caret {
+    animation: caret-blink 0.9s steps(1) infinite;
+  }
+}
+
+/* Top-layer dialog entry */
+@keyframes sheet-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] .drawer-panel {
+    animation: sheet-slide-up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+/* Subtle dot-grid texture inside host avatar placeholder (very restrained) */
+.host-fallback-bg {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 42%, rgba(99, 102, 241, 0.14), transparent 72%),
+    linear-gradient(180deg, #1b202b 0%, #101319 100%);
+}
