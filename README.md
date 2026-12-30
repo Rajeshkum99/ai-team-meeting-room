@@ -85,15 +85,13 @@ npm run preview
 
 > **Important Android requirement:** Android Chrome **only** allows live Camera (`getUserMedia`) and Microphone (`SpeechRecognition`) on **HTTPS** websites (or `localhost`). A plain `http://192.168.x.x` LAN address will load the UI, but Android blocks mic/camera on insecure HTTP.
 
-### Option A — Best & Easiest (Live HTTPS Link on Your Phone)
-1. Deploy this repo for free (takes ~2 minutes) on **Vercel**, **Netlify**, or **Cloudflare Pages**:
-   - Connect your GitHub repo `Rajeshkum99/ai-team-meeting-room`
-   - Build command: `npm run build`
-   - Output directory: `dist`
-2. Open the generated `https://...` URL in **Chrome on your Android phone**.
-3. Tap **Allow** for Camera and Microphone.
-4. Tap Chrome's **⋮ menu → "Add to Home screen"** (or **"Install app"**).
-5. Launch **AI Team Meeting Room** straight from your Android home screen like a native video-call app!
+### Option A — Best & Easiest (One-Tap Install via GitHub Pages HTTPS)
+1. Open **`https://rajeshkum99.github.io/ai-team-meeting-room/`** in **Chrome on your Android phone**.
+2. Tap **Allow** for Camera and Microphone permissions.
+3. Tap Chrome's **⋮ menu → "Install app"** (or **"Add to Home screen"**).
+4. Launch **AI Meeting** straight from your Android home screen like a native video-call app!
+
+*(This app includes a PWA `manifest.webmanifest`, service worker, and GitHub Actions auto-deploy workflow — every push to `main` updates the live Android app automatically.)*
 
 ### Option B — Quick Local Wi-Fi Test (UI + Typing + Speaker)
 If you want to view it from your phone while running on your PC over the same Wi-Fi:

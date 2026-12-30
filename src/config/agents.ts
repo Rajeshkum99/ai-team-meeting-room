@@ -52,7 +52,7 @@ export const AGENTS: AgentConfig[] = [
     name: 'Instagram Agent',
     shortName: 'Instagram',
     role: 'Reels Hooks & Captions',
-    avatarUrl: '/avatars/instagram.jpg',
+    avatarUrl: `${import.meta.env.BASE_URL}avatars/instagram.jpg`,
     theme: {
       primary: '#e86898',
       secondary: '#f472b6',
@@ -87,7 +87,7 @@ export const AGENTS: AgentConfig[] = [
     name: 'YouTube Agent',
     shortName: 'YouTube',
     role: 'Titles & Retention Strategy',
-    avatarUrl: '/avatars/youtube.jpg',
+    avatarUrl: `${import.meta.env.BASE_URL}avatars/youtube.jpg`,
     theme: {
       primary: '#e06d5a',
       secondary: '#f97316',
@@ -122,7 +122,7 @@ export const AGENTS: AgentConfig[] = [
     name: 'Thumbnail Agent',
     shortName: 'Thumbnail',
     role: 'Visual Hooks & Prompts',
-    avatarUrl: '/avatars/thumbnail.jpg',
+    avatarUrl: `${import.meta.env.BASE_URL}avatars/thumbnail.jpg`,
     theme: {
       primary: '#e5b352',
       secondary: '#facc15',
@@ -157,7 +157,7 @@ export const AGENTS: AgentConfig[] = [
     name: 'Editor Agent',
     shortName: 'Editor',
     role: 'Cut Lists & Pacing',
-    avatarUrl: '/avatars/editor.jpg',
+    avatarUrl: `${import.meta.env.BASE_URL}avatars/editor.jpg`,
     theme: {
       primary: '#6f8ad4',
       secondary: '#60a5fa',
