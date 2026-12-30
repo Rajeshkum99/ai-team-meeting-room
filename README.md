@@ -1,57 +1,138 @@
 # AI Team Meeting Room
 
-A mobile-first dark-mode video-call web app where you run live creator strategy sessions with a 4-agent AI team (**Instagram**, **YouTube**, **Thumbnail**, and **Editor**).
+A mobile-first dark-mode video-call web app where you run live creator strategy meetings with a 4-agent AI team (**Instagram**, **YouTube**, **Thumbnail**, and **Editor**).
 
-Built with **React 19 + Vite 6 + TypeScript + Tailwind CSS v4**. Runs immediately in **Demo Mode** with zero backend required, and supports live streaming AI via the **Gemini Interactions API** (`@google/genai`).
+Built with **React 19 + Vite 6 + TypeScript + Tailwind CSS v4**. Works out of the box in **Demo Mode** (no server or API key needed), and connects to live **Gemini AI** (`@google/genai`) whenever you paste an API key in Settings.
 
-## Features
+---
 
-- **Top Host Video Section** — live camera preview (`getUserMedia`) with front/rear camera flip, automatic fallback to a clean avatar when camera permission is off/denied/unavailable, overlay meeting header (*"Team update meeting"*), live timer, Demo/Live mode badge, speaker toggle, and floating emoji reaction bursts.
-- **2×2 AI Agent Grid** — matte charcoal-gray tiles featuring 4 custom 3D clay mascot avatars:
-  - **Instagram Agent** (pink) — Reels hooks, carousels, captions
-  - **YouTube Agent** (coral/orange-red) — high-CTR titles, intro retention
-  - **Thumbnail Agent** (golden yellow) — focal composition, overlays, image prompts
-  - **Editor Agent** (periwinkle blue) — cut lists, pacing, J-cuts, B-roll & SFX
-- **Single-Speaker Active State** — only **one** agent talks at a time. Saying or typing an agent's name (e.g., *"Thumbnail give me a bold cover idea"*) or tapping its card immediately stops any previous agent's speech/stream, lights up the active card with double concentric glowing neon rings + a blue 3-dot speaking badge + gentle talking animation, and streams text live.
-- **Live Caption Bar** — dark transcript strip displaying the active agent's mini bear avatar, name, thinking/speaking status, live streaming text, interim microphone speech, and diagnostic errors when permissions are blocked.
-- **Bottom Call Controls** — Mic Mute/Unmute (Web Speech STT with back-and-forth voice loop), Emoji reaction picker (native Popover API), 3-dot Menu (native `<dialog>` Settings drawer), red End Call button (+ Call Ended summary & Rejoin), and *"Send message..."* input bar.
-- **Demo Mode + Optional Gemini Live** — starts working immediately with browser Speech-to-Text and Text-to-Speech (distinct voice pitch/rate per agent). Open **Settings (⋮)** to paste a Gemini API key and switch to real streaming responses using `gemini-helium` (default) or `gemini-3.5-flash-lite`.
+## What This Repo Does
 
-## Quick Start
+Instead of juggling multiple chat tabs, this app turns your AI creator team into a **phone-call-style meeting room**:
 
+- **Top Host Video Box** — shows your live camera preview (with front/rear flip) or a clean avatar if camera permission is off. Displays meeting title (*"Team update meeting"*), live timer, Demo/Live badge, and speaker mute button.
+- **2×2 AI Agent Grid** — matte dark tiles with 4 custom 3D clay bear mascot avatars:
+  - **Instagram Agent** (pink) — Reels hooks, carousels, captions & hashtags
+  - **YouTube Agent** (coral/red) — high-CTR video titles & intro retention
+  - **Thumbnail Agent** (golden yellow) — visual layout hooks, 3-word overlays & image prompts
+  - **Editor Agent** (periwinkle blue) — cut lists, pacing, J-cuts, B-roll & SFX cues
+- **Live Caption Bar** — dark transcript bar right below the grid showing the active agent's mini avatar, speaking status, live streaming text, and mic/camera diagnostic messages.
+- **Bottom Call Controls** — Mute/Unmute mic button, Emoji reactions popover (`🔥 👍 👏 😂 ✨ 💡`), 3-dot Menu (Settings drawer), red End Call button (+ summary & Rejoin), and *"Send message..."* input bar.
+
+---
+
+## How It Works
+
+```text
+Your Input (Tap Agent Card / Speak on Mic / Type Message)
+        ↓
+Single-Speaker Router (src/lib/router.ts)
+  1. Checks if you named an agent ("Instagram", "YouTube", "Thumbnail", "Editor")
+  2. Otherwise matches topic keywords ("hook", "title", "cover", "cut", etc.)
+  3. Otherwise replies with the currently active agent
+        ↓
+Turn Coordinator (src/App.tsx)
+  • Stops any previous agent's speech/stream first (never two agents talking at once!)
+  • Lights up ONLY the chosen agent card (double glowing neon rings + blue 3-dot badge)
+        ↓
+AI Brain
+  • No API Key  → Demo Mode (smart simulated streaming replies)
+  • Gemini Key  → Live streaming via Gemini Interactions API (gemini-helium / gemini-3.5-flash-lite)
+        ↓
+Live Output
+  • Text streams live in the Caption Bar
+  • Browser Text-to-Speech reads it aloud with a distinct pitch/rate per agent
+  • In voice mode, mic automatically re-opens after the reply finishes
+```
+
+---
+
+## How to Install & Run on Computer (Windows / macOS / Linux)
+
+### Prerequisites
+- Install **Node.js 20+** (includes `npm`) from [nodejs.org](https://nodejs.org/)
+- Install **Git** from [git-scm.com](https://git-scm.com/)
+- Use **Google Chrome** or **Microsoft Edge** (best support for microphone Speech-to-Text + Text-to-Speech)
+
+### Step-by-Step
 ```bash
+# 1. Clone this repository
+git clone https://github.com/Rajeshkum99/ai-team-meeting-room.git
+cd ai-team-meeting-room
+
+# 2. Install packages
 npm install
+
+# 3. Start the app locally
 npm run dev
 ```
 
-Open the local URL in **Chrome** or **Edge** (`http://localhost:5173`) so camera, microphone, and speech features have secure-context permission.
+Open **`http://localhost:5173`** in Chrome or Edge:
+1. Allow **Camera** permission when asked (for the top Host video box).
+2. Allow **Microphone** permission when tapping the Mic button (for voice conversation).
+3. Tap any agent card (or say/type *"Instagram..."*, *"YouTube..."*, *"Thumbnail..."*, *"Editor..."*).
+4. *(Optional)* Tap the **3-dot Menu (⋮)** to open **Settings**, paste your **Gemini API Key**, and switch from **Demo Mode** to **Gemini Live**.
 
-To build for production:
-
+### Production Build
 ```bash
 npm run build
 npm run preview
 ```
+
+---
+
+## How to Use & Install on Android Mobile
+
+> **Important Android requirement:** Android Chrome **only** allows live Camera (`getUserMedia`) and Microphone (`SpeechRecognition`) on **HTTPS** websites (or `localhost`). A plain `http://192.168.x.x` LAN address will load the UI, but Android blocks mic/camera on insecure HTTP.
+
+### Option A — Best & Easiest (Live HTTPS Link on Your Phone)
+1. Deploy this repo for free (takes ~2 minutes) on **Vercel**, **Netlify**, or **Cloudflare Pages**:
+   - Connect your GitHub repo `Rajeshkum99/ai-team-meeting-room`
+   - Build command: `npm run build`
+   - Output directory: `dist`
+2. Open the generated `https://...` URL in **Chrome on your Android phone**.
+3. Tap **Allow** for Camera and Microphone.
+4. Tap Chrome's **⋮ menu → "Add to Home screen"** (or **"Install app"**).
+5. Launch **AI Team Meeting Room** straight from your Android home screen like a native video-call app!
+
+### Option B — Quick Local Wi-Fi Test (UI + Typing + Speaker)
+If you want to view it from your phone while running on your PC over the same Wi-Fi:
+```bash
+npm run dev -- --host
+```
+Open the `Network: http://192.168.x.x:5173` URL shown in your terminal on your Android phone. *(Use Option A with HTTPS for full live camera + microphone on Android.)*
+
+---
+
+## Customizing Agents
+
+All 4 agents' names, prompts, avatar images, colors, voices, and routing keywords live in one file:
+
+- [`src/config/agents.ts`](src/config/agents.ts)
+- Avatar images: `public/avatars/{instagram,youtube,thumbnail,editor}.jpg`
+
+To add a 5th agent later, drop its image into `public/avatars/` and append one object to `AGENTS` in `src/config/agents.ts`.
+
+---
 
 ## Project Structure
 
 ```text
 ai-team-meeting-room/
 ├── public/
-│   └── avatars/                # 3D mascot avatar portraits (instagram, youtube, thumbnail, editor)
+│   └── avatars/                # 3D clay bear mascot portraits
 ├── src/
-│   ├── config/
-│   │   └── agents.ts           # Single config file for prompts, colors, voices, routing & avatars
+│   ├── config/agents.ts        # Prompts, colors, voices, routing & avatars
 │   ├── lib/
 │   │   ├── router.ts           # Single-speaker alias + keyword router
 │   │   ├── demoService.ts      # Demo Mode word-by-word streamer
 │   │   ├── geminiService.ts    # @google/genai Interactions API streamer
-│   │   └── storage.ts          # localStorage settings persistence
+│   │   └── storage.ts          # localStorage settings helper
 │   ├── hooks/
-│   │   ├── useCamera.ts        # getUserMedia camera + facingMode toggle + fallbacks
-│   │   ├── useSpeechRecognition.ts # Web Speech STT + diagnostics
-│   │   ├── useSpeechSynthesis.ts   # Web Speech TTS + gesture unlock + Chrome keepalive
-│   │   └── useMeetingTimer.ts  # Live MM:SS / HH:MM:SS meeting clock
+│   │   ├── useCamera.ts        # Camera preview + flip + fallback diagnostics
+│   │   ├── useSpeechRecognition.ts # Web Speech STT + continuous voice turn
+│   │   ├── useSpeechSynthesis.ts   # TTS + audio unlock + per-agent pitch
+│   │   └── useMeetingTimer.ts  # Live MM:SS call timer
 │   └── components/
 │       ├── HostVideoSection.tsx
 │       ├── AgentAvatarIcon.tsx
@@ -64,16 +145,9 @@ ai-team-meeting-room/
 └── index.html
 ```
 
-## Adding or Customizing Agents
+---
 
-Edit [`src/config/agents.ts`](src/config/agents.ts) to adjust any agent's:
-- `name`, `shortName`, `role`, `avatarUrl`
-- `theme` colors and glow styling
-- `voice` pitch, rate, language, and preferred browser voice hints
-- `routing` aliases and topic keywords
-- `systemPrompt`, `greetingLine`, and `demoReplies`
+## Privacy & API Key Note
 
-## Notes
-
-- **Camera & Microphone:** Browsers require either `localhost` or **HTTPS** for live camera (`getUserMedia`) and microphone (`SpeechRecognition`) access. When deploying publicly, use an HTTPS host (e.g., Vercel, Netlify, Firebase Hosting, or GitHub Pages).
-- **Phase 1 API Key:** Any Gemini API key entered in the Settings drawer is stored in browser `localStorage` for personal testing. For public multi-user deployments, route Gemini requests through a backend proxy.
+- In Phase 1 (frontend-only), any **Gemini API key** entered in Settings is stored locally in your browser's `localStorage` so no backend server is required.
+- For personal testing, use a restricted API key. If you share the deployed URL publicly, route Gemini requests through a secure backend proxy.
