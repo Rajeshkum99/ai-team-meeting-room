@@ -40,6 +40,17 @@ interface SpeechRecognitionLike {
 
 type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 
+import type { AndroidSpeechBridge } from '../types/android-bridge';
+
+function getAndroidBridge(): AndroidSpeechBridge | null {
+  if (typeof window === 'undefined') return null;
+  const bridge = window.AndroidSpeech;
+  if (bridge && typeof bridge.startListening === 'function') {
+    return bridge;
+  }
+  return null;
+}
+
 function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
   if (typeof window === 'undefined') return null;
   const w = window as unknown as {
@@ -66,13 +77,66 @@ export function useSpeechRecognition({ onFinalTranscript }: UseSpeechRecognition
   onFinalRef.current = onFinalTranscript;
   const manualStopRef = useRef(false);
 
-  const supported = Boolean(getSpeechRecognitionCtor());
+  const hasAndroidBridge = Boolean(getAndroidBridge());
+  const supported = hasAndroidBridge || Boolean(getSpeechRecognitionCtor());
   const [isListening, setIsListening] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState('');
   const [error, setError] = useState<string | null>(null);
 
+  // Wire native Android SpeechRecognizer callbacks when running inside the APK
+  useEffect(() => {
+    if (!getAndroidBridge()) return;
+    window.__androidSpeechCallback = (type: string, value: string) => {
+      switch (type) {
+        case 'start':
+          setError(null);
+          setIsListening(true);
+          setInterimTranscript('');
+          break;
+        case 'partial':
+          setInterimTranscript((value || '').trim());
+          break;
+        case 'final': {
+          const text = (value || '').trim();
+          setIsListening(false);
+          setInterimTranscript('');
+          if (text) {
+            onFinalRef.current(text);
+          }
+          break;
+        }
+        case 'error':
+          setIsListening(false);
+          setInterimTranscript('');
+          if (value && value !== 'aborted') {
+            setError(value);
+          }
+          break;
+        case 'end':
+          setIsListening(false);
+          setInterimTranscript('');
+          break;
+      }
+    };
+    return () => {
+      delete window.__androidSpeechCallback;
+    };
+  }, []);
+
   const stopListening = useCallback(() => {
     manualStopRef.current = true;
+    const bridge = getAndroidBridge();
+    if (bridge?.stopListening) {
+      try {
+        bridge.stopListening();
+      } catch {
+        // Ignore bridge stop races
+      }
+      setIsListening(false);
+      setInterimTranscript('');
+      return;
+    }
+
     const rec = recognitionRef.current;
     if (rec) {
       try {
@@ -86,6 +150,21 @@ export function useSpeechRecognition({ onFinalTranscript }: UseSpeechRecognition
   }, []);
 
   const startListening = useCallback(() => {
+    const bridge = getAndroidBridge();
+    if (bridge?.startListening) {
+      manualStopRef.current = false;
+      setError(null);
+      try {
+        bridge.startListening('en-US');
+        return true;
+      } catch (err) {
+        setIsListening(false);
+        const msg = err instanceof Error ? err.message : 'Unable to start mic';
+        setError(`Could not start microphone: ${msg}`);
+        return false;
+      }
+    }
+
     const Ctor = getSpeechRecognitionCtor();
     if (!Ctor) {
       setError(

@@ -11,6 +11,12 @@ dist-ssr/
 !.env.example
 *.local
 
+# Android & Windows build artifacts / keystores
+android-apk/build/
+android-apk/*.apk
+android-apk/*.keystore
+windows-exe/*.exe
+
 # Logs
 npm-debug.log*
 yarn-debug.log*

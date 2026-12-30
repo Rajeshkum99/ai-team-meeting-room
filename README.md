@@ -81,7 +81,26 @@ npm run preview
 
 ---
 
-## How to Use & Install on Android Mobile
+## Direct Installers (Android APK & Windows EXE)
+
+Download ready-to-install packages from **[GitHub Releases](https://github.com/Rajeshkum99/ai-team-meeting-room/releases/latest)**:
+
+- **Android (`AI-Team-Meeting-Room.apk`, ~194 KB):**
+  - Native Android app (Android 7.0+ / API 24–35) with **3D bear mascot launcher icon**, dark status/navigation bars, native **Camera + Microphone permissions**, and a built-in **native Android `SpeechRecognizer` + `TextToSpeech` voice bridge** (`window.AndroidSpeech`) so voice conversation works directly inside the app!
+  - Download the `.apk` on your phone → tap to install (allow *"Install unknown apps"* if prompted) → open **AI Meeting Room** → grant Camera & Microphone permissions.
+- **Windows 10/11 (`AI-Team-Meeting-Room-Setup.exe`, ~1.9 MB):**
+  - Native 64-bit Windows installer & desktop launcher with embedded mascot icon.
+  - Double-click to install to `%LOCALAPPDATA%\AITeamMeetingRoom\`, add **Desktop + Start Menu shortcuts**, and open **AI Team Meeting Room** in its own chromeless app window (uses Microsoft Edge or Google Chrome for full Windows camera, microphone, Speech-to-Text, Text-to-Speech, and Gemini Live support).
+  - Run **Uninstall AI Team Meeting Room** from the Start Menu (or run with `--uninstall`) to remove cleanly.
+  - *(Because the `.exe` is self-built/unsigned, Windows SmartScreen may show "More info → Run anyway" on first launch.)*
+
+### Rebuild Installers From Source
+- **Android APK:** `bash android-apk/build-apk.sh` *(requires JDK 21 + Android SDK 35)*
+- **Windows EXE:** `bash windows-exe/build-exe.sh` *(requires Go 1.24+)*
+
+---
+
+## How to Use & Install on Android Mobile (PWA / Browser)
 
 > **Important Android requirement:** Android Chrome **only** allows live Camera (`getUserMedia`) and Microphone (`SpeechRecognition`) on **HTTPS** websites (or `localhost`). A plain `http://192.168.x.x` LAN address will load the UI, but Android blocks mic/camera on insecure HTTP.
 

@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AgentConfig } from '../config/agents';
 
+import type { AndroidSpeechBridge } from '../types/android-bridge';
+
+function getAndroidTtsBridge(): AndroidSpeechBridge | null {
+  if (typeof window === 'undefined') return null;
+  const bridge = window.AndroidSpeech;
+  if (bridge && typeof bridge.speak === 'function') {
+    return bridge;
+  }
+  return null;
+}
+
 function pickVoiceForAgent(
   voices: SpeechSynthesisVoice[],
   agent: AgentConfig
@@ -36,13 +47,17 @@ function pickVoiceForAgent(
 export function useSpeechSynthesis() {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [ttsError, setTtsError] = useState<string | null>(null);
+  const hasAndroidBridge = Boolean(getAndroidTtsBridge());
   const supported =
-    typeof window !== 'undefined' && 'speechSynthesis' in window;
+    hasAndroidBridge ||
+    (typeof window !== 'undefined' && 'speechSynthesis' in window);
 
   const activeUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const pendingTimerRef = useRef<number | null>(null);
   const keepAliveRef = useRef<number | null>(null);
   const unlockedRef = useRef(false);
+  const androidOnEndRef = useRef<(() => void) | null>(null);
+  const androidOnStartRef = useRef<(() => void) | null>(null);
 
   const clearTimers = useCallback(() => {
     if (pendingTimerRef.current !== null) {
@@ -56,7 +71,23 @@ export function useSpeechSynthesis() {
   }, []);
 
   useEffect(() => {
-    if (!supported) return;
+    if (getAndroidTtsBridge()) {
+      window.__androidTtsCallback = (type: string) => {
+        if (type === 'start') {
+          androidOnStartRef.current?.();
+        } else if (type === 'end' || type === 'error') {
+          const cb = androidOnEndRef.current;
+          androidOnEndRef.current = null;
+          androidOnStartRef.current = null;
+          cb?.();
+        }
+      };
+      return () => {
+        delete window.__androidTtsCallback;
+      };
+    }
+
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
 
     const loadVoices = () => {
       setVoices(window.speechSynthesis.getVoices());
@@ -69,14 +100,16 @@ export function useSpeechSynthesis() {
       window.speechSynthesis.removeEventListener('voiceschanged', loadVoices);
       window.speechSynthesis.cancel();
     };
-  }, [supported, clearTimers]);
+  }, [clearTimers]);
 
-  /**
-   * Call synchronously inside a user tap/click handler so iOS Safari and
-   * Android Chrome unlock Web Speech audio playback for subsequent async turns.
-   */
   const unlock = useCallback(() => {
-    if (!supported || unlockedRef.current) return;
+    if (getAndroidTtsBridge()) {
+      unlockedRef.current = true;
+      return;
+    }
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || unlockedRef.current) {
+      return;
+    }
     try {
       const primer = new SpeechSynthesisUtterance('');
       primer.volume = 0;
@@ -86,11 +119,22 @@ export function useSpeechSynthesis() {
     } catch {
       // Ignore if browser rejects empty primer
     }
-  }, [supported]);
+  }, []);
 
   const stop = useCallback(() => {
-    if (!supported) return;
     clearTimers();
+    const androidBridge = getAndroidTtsBridge();
+    if (androidBridge?.stopSpeaking) {
+      androidOnEndRef.current = null;
+      androidOnStartRef.current = null;
+      try {
+        androidBridge.stopSpeaking();
+      } catch {
+        // Ignore bridge stop error
+      }
+      return;
+    }
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     activeUtteranceRef.current = null;
     try {
       if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
@@ -99,7 +143,7 @@ export function useSpeechSynthesis() {
     } catch {
       // Ignore cancel errors
     }
-  }, [supported, clearTimers]);
+  }, [clearTimers]);
 
   const speak = useCallback(
     (
@@ -114,6 +158,22 @@ export function useSpeechSynthesis() {
 
       setTtsError(null);
       clearTimers();
+
+      const androidBridge = getAndroidTtsBridge();
+      if (androidBridge?.speak) {
+        androidOnStartRef.current = options?.onStart ?? null;
+        androidOnEndRef.current = options?.onEnd ?? null;
+        try {
+          androidBridge.speak(text, agent.voice.pitch, agent.voice.rate, agent.voice.lang);
+        } catch {
+          setTtsError('Could not play agent voice on Android.');
+          androidOnEndRef.current = null;
+          androidOnStartRef.current = null;
+          options?.onEnd?.();
+        }
+        return;
+      }
+
       activeUtteranceRef.current = null;
 
       let finished = false;
@@ -142,7 +202,6 @@ export function useSpeechSynthesis() {
       utterance.onstart = () => {
         if (activeUtteranceRef.current === utterance) {
           options?.onStart?.();
-          // Chrome pause/stall workaround for longer utterances
           keepAliveRef.current = window.setInterval(() => {
             if (window.speechSynthesis.paused) {
               window.speechSynthesis.resume();
@@ -183,8 +242,6 @@ export function useSpeechSynthesis() {
         }
       };
 
-      // Chrome/Android bug: calling speak() in the exact same tick as cancel()
-      // silently drops the new utterance. Only delay when actually canceling.
       const wasBusy =
         window.speechSynthesis.speaking || window.speechSynthesis.pending;
       if (wasBusy) {
