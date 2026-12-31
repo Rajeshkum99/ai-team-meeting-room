@@ -5,6 +5,7 @@ export interface MeetingSettings {
   model: GeminiModelId;
   ttsEnabled: boolean;
   autoListenAfterReply: boolean;
+  autoHumanize: boolean;
 }
 
 const STORAGE_KEY = 'ai-team-meeting-room:settings:v1';
@@ -14,6 +15,7 @@ export const DEFAULT_SETTINGS: MeetingSettings = {
   model: 'gemini-helium',
   ttsEnabled: true,
   autoListenAfterReply: false,
+  autoHumanize: true,
 };
 
 export function loadSettings(): MeetingSettings {
@@ -29,6 +31,8 @@ export function loadSettings(): MeetingSettings {
       ttsEnabled: typeof parsed.ttsEnabled === 'boolean' ? parsed.ttsEnabled : true,
       autoListenAfterReply:
         typeof parsed.autoListenAfterReply === 'boolean' ? parsed.autoListenAfterReply : false,
+      autoHumanize:
+        typeof parsed.autoHumanize === 'boolean' ? parsed.autoHumanize : true,
     };
   } catch {
     return DEFAULT_SETTINGS;

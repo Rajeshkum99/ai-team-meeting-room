@@ -166,6 +166,20 @@ ai-team-meeting-room/
 └── index.html
 ```
 
+## Integrated Instagram Agent Skill Pack
+
+This app integrates the MIT-licensed [`Jakeschincariol/instagram-agent-skill`](https://github.com/Jakeschincariol/instagram-agent-skill) workflows directly into the AI team bots (`src/config/ig/` + `src/lib/igToolkit.ts`):
+
+- **All 13 Instagram workflows** baked into **Instagram Agent** (`ig-reel`, `ig-viral`, `ig-caption`, `ig-carousel`, `ig-story`, `ig-profile`, `ig-plan`, `ig-human`, `ig-comment`, `ig-reply`, `ig-dm`, `ig-repurpose`, `ig-audit`).
+- **26 scored hook formulas (`hooks.json`)** — pitch and classify Reel hooks with separate spoken + short on-screen lines.
+- **Live Hook Scorer** (`hookscore.py` port) — scores length, specificity, stakes, frontload, and address, flagging dealbreakers (*"hey guys"*, *"stop scrolling"*, hashtags/emojis in hooks).
+- **Caption Linter** (`caption.py` port) — checks the 125-character `"… more"` visible feed window, December 2025 **5-hashtag cap**, filler tags, dead links, and single-CTA rule.
+- **Humanizer (`slop.json`)** — strips 18 invisible Unicode classes, em dashes, curly quotes, and 154+ AI slop words/phrases automatically when **Auto-Humanize Replies** is enabled in Settings (default ON).
+- **12-part Profile Rubric (`rubric.json`)** — 100-point priority checklist for name field, bio, pinned three, links, and grid legibility.
+- **Cross-bot upgrades** — **YouTube Agent** applies anti-slop & concrete hook discipline, **Thumbnail Agent** enforces short blunt cover text (separate from spoken hook), and **Editor Agent** enforces `beats.py` pacing (hook < 3s, no static beat > 4s, seamless loop).
+
+Open **Settings (⋮)** inside the app to toggle **Auto-Humanize Replies** or tap the one-click **Score Hook**, **Humanize Slop**, **Caption Lint**, and **Profile Rubric** tests.
+
 ---
 
 ## Privacy & API Key Note

@@ -1,7 +1,8 @@
 import { useEffect, useState, type RefObject } from 'react';
-import { Eye, EyeOff, KeyRound, ShieldAlert, Sparkles, Volume2, X } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, ShieldAlert, Sparkles, Volume2, Wand2, X } from 'lucide-react';
 import { AGENTS, type AgentConfig } from '../config/agents';
 import type { GeminiModelId } from '../lib/geminiService';
+import { IG_HOOK_FORMULAS, IG_QUICK_PROMPTS, IG_SLOP_COUNT } from '../lib/igToolkit';
 import type { MeetingSettings } from '../lib/storage';
 import { AgentAvatarIcon } from './AgentAvatarIcon';
 
@@ -10,6 +11,7 @@ interface SettingsDrawerProps {
   settings: MeetingSettings;
   onUpdateSettings: (next: MeetingSettings) => void;
   onTestVoice: (agent: AgentConfig) => void;
+  onRunQuickPrompt: (prompt: string) => void;
   onClose: () => void;
 }
 
@@ -18,6 +20,7 @@ export function SettingsDrawer({
   settings,
   onUpdateSettings,
   onTestVoice,
+  onRunQuickPrompt,
   onClose,
 }: SettingsDrawerProps) {
   const [showKey, setShowKey] = useState(false);
@@ -61,7 +64,7 @@ export function SettingsDrawer({
       aria-labelledby="settings-dialog-title"
       {...({ closedby: 'any' } as Record<string, string>)}
     >
-      <div className="drawer-panel flex max-h-[82dvh] flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#14171f] shadow-2xl sm:rounded-3xl">
+      <div className="drawer-panel flex max-h-[84dvh] flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#14171f] shadow-2xl sm:rounded-3xl">
         {/* Handle bar (mobile feel) */}
         <div className="flex justify-center pt-2.5 sm:hidden" aria-hidden="true">
           <span className="h-1 w-10 rounded-full bg-white/18" />
@@ -119,6 +122,40 @@ export function SettingsDrawer({
             >
               {hasApiKey ? 'LIVE' : 'DEMO'}
             </span>
+          </div>
+
+          {/* Instagram Agent Skill Pack Quick Tools */}
+          <div className="space-y-2 rounded-2xl border border-pink-400/20 bg-pink-500/8 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Wand2 className="h-3.5 w-3.5 text-pink-300" aria-hidden="true" />
+                <p className="text-xs font-semibold text-white">
+                  Instagram Agent Skill Pack
+                </p>
+              </div>
+              <span className="rounded-full bg-pink-500/20 px-2 py-0.5 text-[10px] font-semibold text-pink-200">
+                13 SKILLS
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-300">
+              {IG_HOOK_FORMULAS.length} hook formulas · {IG_SLOP_COUNT} slop terms · 12-part profile rubric · 5-hashtag cap
+            </p>
+            <div className="grid grid-cols-2 gap-1.5 pt-1">
+              {IG_QUICK_PROMPTS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  id={`btn-ig-tool-${item.id}`}
+                  onClick={() => {
+                    onClose();
+                    onRunQuickPrompt(item.prompt);
+                  }}
+                  className="rounded-xl border border-white/10 bg-[#161920] px-2.5 py-2 text-[11px] font-medium text-pink-100 transition-colors hover:border-pink-400/40 hover:bg-[#1f232e]"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Gemini API Key */}
@@ -193,8 +230,28 @@ export function SettingsDrawer({
             </select>
           </div>
 
-          {/* Voice Toggles */}
+          {/* Voice & Humanizer Toggles */}
           <div className="space-y-2.5 border-t border-white/8 pt-4">
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-[#1b1f29] px-3.5 py-2.5">
+              <div>
+                <p className="text-xs font-semibold text-white">Auto-Humanize Replies (ig-human)</p>
+                <p className="text-[11px] text-slate-400">
+                  Strip em dashes, invisible chars & {IG_SLOP_COUNT} slop terms
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={settings.autoHumanize}
+                onChange={(e) =>
+                  onUpdateSettings({
+                    ...settings,
+                    autoHumanize: e.target.checked,
+                  })
+                }
+                className="h-4 w-4 accent-pink-500"
+              />
+            </label>
+
             <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-[#1b1f29] px-3.5 py-2.5">
               <div>
                 <p className="text-xs font-semibold text-white">Agent Voice Output (TTS)</p>

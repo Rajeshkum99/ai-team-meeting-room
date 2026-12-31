@@ -1,4 +1,5 @@
 import type { AgentConfig } from '../config/agents';
+import { buildIgSkillDemoReply } from './igToolkit';
 
 export interface StreamDemoOptions {
   agent: AgentConfig;
@@ -37,6 +38,13 @@ export function buildDemoReply(
   fixedText?: string
 ): string {
   if (fixedText) return fixedText;
+
+  // Use the real instagram-agent-skill scorers, linter, humanizer, and 26 formulas for Instagram Agent
+  if (agent.id === 'instagram') {
+    const skillReply = buildIgSkillDemoReply(userMessage, turnCount);
+    if (skillReply) return skillReply;
+  }
+
   const topic = extractTopic(userMessage, agent);
   const template = agent.demoReplies[turnCount % agent.demoReplies.length];
   return template.replace(/\{topic\}/g, topic);

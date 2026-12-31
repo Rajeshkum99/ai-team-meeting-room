@@ -12,6 +12,7 @@ import { useSpeechRecognition } from './hooks/useSpeechRecognition';
 import { useSpeechSynthesis } from './hooks/useSpeechSynthesis';
 import { buildDemoReply, streamDemoReply } from './lib/demoService';
 import { streamGeminiReply } from './lib/geminiService';
+import { humanizeText } from './lib/igToolkit';
 import { routePrompt } from './lib/router';
 import { loadSettings, saveSettings, type MeetingSettings } from './lib/storage';
 import { type AgentActivityState } from './components/AgentCard';
@@ -166,6 +167,13 @@ export function App() {
             accumulated = result.text;
             setCaptionText(accumulated);
             setActiveState('speaking');
+          }
+          if (currentSettings.autoHumanize && accumulated.trim()) {
+            const humanized = humanizeText(accumulated).clean;
+            if (humanized) {
+              accumulated = humanized;
+              setCaptionText(accumulated);
+            }
           }
           streamDone = true;
           setTurnCount((count) => count + 1);
@@ -464,6 +472,7 @@ export function App() {
         settings={settings}
         onUpdateSettings={handleUpdateSettings}
         onTestVoice={handleTestVoice}
+        onRunQuickPrompt={(prompt) => handleUserInput(prompt, false)}
         onClose={handleCloseSettings}
       />
     </div>
