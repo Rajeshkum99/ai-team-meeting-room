@@ -44,7 +44,7 @@ function extractCleanTopic(raw: string, stripWords: string[] = []): string {
   const cleaned = raw
     .replace(
       new RegExp(
-        `\\b(hey|hi|hello|please|can you|could you|tell me|give me|pitch|make|create|build|write|help with|generate|about|for|the|my|me|a|an|agent|bot|instagram|insta|ig|youtube|yt|tube|thumbnail|thumb|thumbnails|cover|poster|editor|edit|editing|cut|cuts|score|rate|check|review|test|script|title|titles|caption|humanize|de-slop|list|plan|idea|ideas${extra})\\b`,
+        `\\b(hey|hi|hello|please|can you|could you|tell me|give me|pitch|make|create|build|write|help with|generate|about|for|the|my|me|a|an|agent|bot|instagram|insta|ig|youtube|yt|tube|thumbnail|thumb|thumbnails|cover|poster|editor|edit|editing|cut|cuts|score|rate|check|review|test|script|title|titles|caption|humanize|de-slop|list|plan|idea|ideas|prompt|bold|new|vlog|update|ultimate|amazing|epic|insane|forever|everything|change|that|this|with|from|and|into${extra})\\b`,
         'gi'
       ),
       ' '
@@ -185,10 +185,14 @@ export function buildThumbnailReply(userMessage: string, turnCount: number): str
       .join(' ')
       .toUpperCase() || 'STOP THIS';
 
-  const concepts = [
-    `Sir, Thumbnail prompt for "${topic}": "16:9 YouTube thumbnail, tight surprised close-up face on left third, glowing hero result of ${topic} on right third, dark blurred background, crisp rim light in cyan vs warm orange contrast, clean minimal composition, bold yellow text overlay: '${shortOverlay}?' — zero clutter, readable at phone size."`,
-    `Sir, A/B Thumbnail layout for "${topic}": Version A is a split Before (desaturated red tint) vs After (bright emerald glow) with text "FIXED IT". Version B is one massive hero object for ${topic} centered with a subtle arrow and text "DON'T DO THIS". Keep text under 3 words and away from the timestamp corner.`,
-  ];
+  const promptConcept = `Sir, Thumbnail prompt for "${topic}": "16:9 YouTube thumbnail, tight surprised close-up face on left third, glowing hero result of ${topic} on right third, dark blurred background, crisp rim light in cyan vs warm orange contrast, clean minimal composition, bold yellow text overlay: '${shortOverlay}?' — zero clutter, readable at phone size."`;
+  const abConcept = `Sir, A/B Thumbnail layout for "${topic}": Version A is a split Before (desaturated red tint) vs After (bright emerald glow) with text "FIXED IT". Version B is one massive hero object for ${topic} centered with a subtle arrow and text "DON'T DO THIS". Keep text under 3 words and away from the timestamp corner.`;
+
+  if (/\b(prompt|midjourney|flux|image|generate|render)\b/i.test(lower)) {
+    return promptConcept;
+  }
+
+  const concepts = [promptConcept, abConcept];
   return concepts[turnCount % concepts.length];
 }
 

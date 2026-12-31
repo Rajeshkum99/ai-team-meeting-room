@@ -16,8 +16,11 @@ export function AgentAvatarIcon({ agent, size = 'lg', active = false }: AgentAva
         }}
       >
         <img
+          key={agent.id}
           src={agent.avatarUrl}
           alt=""
+          loading="eager"
+          decoding="sync"
           className="h-full w-full object-cover"
           draggable={false}
         />

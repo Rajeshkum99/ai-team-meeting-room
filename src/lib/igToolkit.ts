@@ -343,6 +343,11 @@ export function humanizeText(raw: string): HumanizeReport {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 
+  // Restore sentence-leading capitals when deleting an opener leaves a lowercase start
+  if (/^[A-Z]/.test(raw.trim())) {
+    text = text.replace(/(?:^|[.!?]\s+|\n)([a-z])/g, (m) => m.toUpperCase());
+  }
+
   // Restore URLs
   urls.forEach((url, idx) => {
     text = text.replace(`\x00URL${idx}\x00`, url);
