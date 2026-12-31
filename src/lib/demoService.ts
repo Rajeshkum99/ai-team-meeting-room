@@ -1,5 +1,10 @@
 import type { AgentConfig } from '../config/agents';
-import { buildIgSkillDemoReply } from './igToolkit';
+import {
+  buildEditorReply,
+  buildInstagramEngineReply,
+  buildThumbnailReply,
+  buildYouTubeReply,
+} from './botEngines';
 
 export interface StreamDemoOptions {
   agent: AgentConfig;
@@ -11,26 +16,6 @@ export interface StreamDemoOptions {
   fixedText?: string;
 }
 
-function extractTopic(raw: string, agent: AgentConfig): string {
-  const cleaned = raw
-    .replace(
-      new RegExp(
-        `\\b(hey|hi|hello|please|can you|could you|tell me|give me|pitch|make|help with|about|for|the|my|me|a|an|${agent.routing.aliases.join('|')}|${agent.shortName}|agent)\\b`,
-        'gi'
-      ),
-      ' '
-    )
-    .replace(/[^\w\s'-]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  if (!cleaned || cleaned.length < 3) {
-    return 'your next upload';
-  }
-  const words = cleaned.split(' ').slice(0, 6);
-  return words.join(' ');
-}
-
 export function buildDemoReply(
   agent: AgentConfig,
   userMessage: string,
@@ -39,15 +24,20 @@ export function buildDemoReply(
 ): string {
   if (fixedText) return fixedText;
 
-  // Use the real instagram-agent-skill scorers, linter, humanizer, and 26 formulas for Instagram Agent
-  if (agent.id === 'instagram') {
-    const skillReply = buildIgSkillDemoReply(userMessage, turnCount);
-    if (skillReply) return skillReply;
+  switch (agent.id) {
+    case 'instagram':
+      return buildInstagramEngineReply(userMessage, turnCount);
+    case 'youtube':
+      return buildYouTubeReply(userMessage, turnCount);
+    case 'thumbnail':
+      return buildThumbnailReply(userMessage, turnCount);
+    case 'editor':
+      return buildEditorReply(userMessage, turnCount);
+    default: {
+      const template = agent.demoReplies[turnCount % agent.demoReplies.length];
+      return template.replace(/\{topic\}/g, userMessage.trim() || 'your next upload');
+    }
   }
-
-  const topic = extractTopic(userMessage, agent);
-  const template = agent.demoReplies[turnCount % agent.demoReplies.length];
-  return template.replace(/\{topic\}/g, topic);
 }
 
 function wait(ms: number, signal: AbortSignal): Promise<void> {

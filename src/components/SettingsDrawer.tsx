@@ -2,7 +2,8 @@ import { useEffect, useState, type RefObject } from 'react';
 import { Eye, EyeOff, KeyRound, ShieldAlert, Sparkles, Volume2, Wand2, X } from 'lucide-react';
 import { AGENTS, type AgentConfig } from '../config/agents';
 import type { GeminiModelId } from '../lib/geminiService';
-import { IG_HOOK_FORMULAS, IG_QUICK_PROMPTS, IG_SLOP_COUNT } from '../lib/igToolkit';
+import { ALL_BOT_TEST_PROMPTS } from '../lib/botEngines';
+import { IG_HOOK_FORMULAS, IG_SLOP_COUNT } from '../lib/igToolkit';
 import type { MeetingSettings } from '../lib/storage';
 import { AgentAvatarIcon } from './AgentAvatarIcon';
 
@@ -124,33 +125,33 @@ export function SettingsDrawer({
             </span>
           </div>
 
-          {/* Instagram Agent Skill Pack Quick Tools */}
+          {/* All 4 Bots Live Skill Lab */}
           <div className="space-y-2 rounded-2xl border border-pink-400/20 bg-pink-500/8 p-3.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <Wand2 className="h-3.5 w-3.5 text-pink-300" aria-hidden="true" />
                 <p className="text-xs font-semibold text-white">
-                  Instagram Agent Skill Pack
+                  All-Bots Live Test Lab
                 </p>
               </div>
               <span className="rounded-full bg-pink-500/20 px-2 py-0.5 text-[10px] font-semibold text-pink-200">
-                13 SKILLS
+                4 BOTS · 13 IG SKILLS
               </span>
             </div>
             <p className="text-[11px] text-slate-300">
-              {IG_HOOK_FORMULAS.length} hook formulas · {IG_SLOP_COUNT} slop terms · 12-part profile rubric · 5-hashtag cap
+              {IG_HOOK_FORMULAS.length} hook formulas · {IG_SLOP_COUNT} slop terms · YT title scorer · Thumbnail prompt · Editor beat sheet
             </p>
             <div className="grid grid-cols-2 gap-1.5 pt-1">
-              {IG_QUICK_PROMPTS.map((item) => (
+              {ALL_BOT_TEST_PROMPTS.map((item) => (
                 <button
                   key={item.id}
                   type="button"
-                  id={`btn-ig-tool-${item.id}`}
+                  id={`btn-bot-test-${item.id}`}
                   onClick={() => {
                     onClose();
                     onRunQuickPrompt(item.prompt);
                   }}
-                  className="rounded-xl border border-white/10 bg-[#161920] px-2.5 py-2 text-[11px] font-medium text-pink-100 transition-colors hover:border-pink-400/40 hover:bg-[#1f232e]"
+                  className="rounded-xl border border-white/10 bg-[#161920] px-2.5 py-2 text-[11px] font-medium text-slate-100 transition-colors hover:border-pink-400/40 hover:bg-[#1f232e]"
                 >
                   {item.label}
                 </button>
