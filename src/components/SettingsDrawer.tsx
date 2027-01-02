@@ -1,9 +1,10 @@
 import { useEffect, useState, type RefObject } from 'react';
-import { Eye, EyeOff, KeyRound, ShieldAlert, Sparkles, Volume2, Wand2, X } from 'lucide-react';
+import { Eye, EyeOff, Globe, KeyRound, ShieldAlert, Sparkles, Volume2, Wand2, X } from 'lucide-react';
 import { AGENTS, type AgentConfig } from '../config/agents';
 import type { GeminiModelId } from '../lib/geminiService';
 import { ALL_BOT_TEST_PROMPTS } from '../lib/botEngines';
 import { IG_HOOK_FORMULAS, IG_SLOP_COUNT } from '../lib/igToolkit';
+import { LANGUAGE_OPTIONS, type LanguageMode } from '../lib/language';
 import type { MeetingSettings } from '../lib/storage';
 import { AgentAvatarIcon } from './AgentAvatarIcon';
 
@@ -207,6 +208,37 @@ export function SettingsDrawer({
             </div>
           </div>
 
+          {/* Language Selector */}
+          <div className="space-y-2">
+            <label
+              htmlFor="language-select"
+              className="flex items-center gap-1.5 text-xs font-semibold text-slate-200"
+            >
+              <Globe className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+              Language (Voice & Replies)
+            </label>
+            <select
+              id="language-select"
+              value={settings.language}
+              onChange={(e) =>
+                onUpdateSettings({
+                  ...settings,
+                  language: e.target.value as LanguageMode,
+                })
+              }
+              className="w-full rounded-xl border border-white/10 bg-[#0f1218] px-3 py-2.5 text-xs text-white focus:border-white/30 focus:outline-none"
+            >
+              {LANGUAGE_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+            <p className="text-[10.5px] leading-snug text-slate-400">
+              Auto detects Hindi (हिन्दी), Hinglish, Tamil, Bengali, Marathi, Gujarati, Punjabi, Spanish, French, Arabic & English.
+            </p>
+          </div>
+
           {/* Model Selector */}
           <div className="space-y-2">
             <label
@@ -226,8 +258,9 @@ export function SettingsDrawer({
               }
               className="w-full rounded-xl border border-white/10 bg-[#0f1218] px-3 py-2.5 text-xs text-white focus:border-white/30 focus:outline-none"
             >
-              <option value="gemini-helium">gemini-helium (Recommended default)</option>
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Ultra-fast)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fastest default · minimal thinking)</option>
+              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Ultra-fast light)</option>
+              <option value="gemini-helium">gemini-helium (Smartest everyday)</option>
             </select>
           </div>
 

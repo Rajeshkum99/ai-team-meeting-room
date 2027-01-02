@@ -5,11 +5,13 @@ import {
   buildThumbnailReply,
   buildYouTubeReply,
 } from './botEngines';
+import type { LanguageMode } from './language';
 
 export interface StreamDemoOptions {
   agent: AgentConfig;
   userMessage: string;
   turnCount: number;
+  resolvedLanguage?: LanguageMode;
   signal: AbortSignal;
   onDelta: (chunk: string) => void;
   /** Optional custom exact line (e.g., tile-tap greeting) */
@@ -20,19 +22,20 @@ export function buildDemoReply(
   agent: AgentConfig,
   userMessage: string,
   turnCount: number,
-  fixedText?: string
+  fixedText?: string,
+  resolvedLanguage: LanguageMode = 'en-IN'
 ): string {
   if (fixedText) return fixedText;
 
   switch (agent.id) {
     case 'instagram':
-      return buildInstagramEngineReply(userMessage, turnCount);
+      return buildInstagramEngineReply(userMessage, turnCount, resolvedLanguage);
     case 'youtube':
-      return buildYouTubeReply(userMessage, turnCount);
+      return buildYouTubeReply(userMessage, turnCount, resolvedLanguage);
     case 'thumbnail':
-      return buildThumbnailReply(userMessage, turnCount);
+      return buildThumbnailReply(userMessage, turnCount, resolvedLanguage);
     case 'editor':
-      return buildEditorReply(userMessage, turnCount);
+      return buildEditorReply(userMessage, turnCount, resolvedLanguage);
     default: {
       const template = agent.demoReplies[turnCount % agent.demoReplies.length];
       return template.replace(/\{topic\}/g, userMessage.trim() || 'your next upload');
@@ -59,31 +62,34 @@ function wait(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 /**
- * Simulates a real streaming AI response word-by-word so Demo Mode feels
- * instant, lively, and identical in UX to the live Gemini Interactions stream.
+ * Ultra-fast streaming (3-word chunks every 12ms) so replies appear almost
+ * instantly (~150ms total) while keeping smooth live caption feedback.
  */
 export async function streamDemoReply({
   agent,
   userMessage,
   turnCount,
+  resolvedLanguage = 'en-IN',
   signal,
   onDelta,
   fixedText,
 }: StreamDemoOptions): Promise<string> {
-  const fullText = buildDemoReply(agent, userMessage, turnCount, fixedText);
+  const fullText = buildDemoReply(agent, userMessage, turnCount, fixedText, resolvedLanguage);
   const tokens = fullText.match(/\S+\s*/g) ?? [fullText];
   let accumulated = '';
+  const chunkSize = 3;
 
-  for (let i = 0; i < tokens.length; i += 1) {
+  for (let i = 0; i < tokens.length; i += chunkSize) {
     if (signal.aborted) {
       throw new DOMException('Aborted', 'AbortError');
     }
-    const token = tokens[i];
-    accumulated += token;
-    onDelta(token);
+    const chunk = tokens.slice(i, i + chunkSize).join('');
+    accumulated += chunk;
+    onDelta(chunk);
 
-    const hasPause = /[.,;:—!?]\s*$/.test(token);
-    await wait(hasPause ? 78 : 34, signal);
+    if (i + chunkSize < tokens.length) {
+      await wait(12, signal);
+    }
   }
 
   return accumulated;

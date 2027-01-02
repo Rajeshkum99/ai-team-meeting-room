@@ -23,6 +23,8 @@ interface HostVideoSectionProps {
   cameraError?: string | null;
   reactions: EmojiReaction[];
   modeLabel: 'Demo' | 'Gemini Live';
+  languageLabel: string;
+  onCycleLanguage: () => void;
 }
 
 export function HostVideoSection({
@@ -38,6 +40,8 @@ export function HostVideoSection({
   cameraError,
   reactions,
   modeLabel,
+  languageLabel,
+  onCycleLanguage,
 }: HostVideoSectionProps) {
   const showVideo = cameraStatus === 'active';
 
@@ -127,6 +131,16 @@ export function HostVideoSection({
             >
               {modeLabel}
             </span>
+            <button
+              type="button"
+              id="btn-quick-language"
+              onClick={onCycleLanguage}
+              title="Tap to switch voice & reply language (Auto · हिन्दी · Hinglish · EN-IN)"
+              aria-label={`Language: ${languageLabel}. Tap to switch.`}
+              className="inline-flex items-center rounded-full border border-sky-400/30 bg-sky-500/18 px-2 py-0.5 text-[10px] font-semibold text-sky-200 backdrop-blur-sm transition-colors hover:bg-sky-500/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
+            >
+              {languageLabel}
+            </button>
           </div>
         </div>
 

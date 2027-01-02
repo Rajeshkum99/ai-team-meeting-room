@@ -14,9 +14,40 @@ function getAndroidTtsBridge(): AndroidSpeechBridge | null {
 
 function pickVoiceForAgent(
   voices: SpeechSynthesisVoice[],
-  agent: AgentConfig
+  agent: AgentConfig,
+  targetLang: string
 ): SpeechSynthesisVoice | null {
   if (!voices.length) return null;
+
+  const normalizedTarget = targetLang.toLowerCase();
+  const langPrefix = normalizedTarget.split('-')[0];
+  const sameLang = voices.filter((v) =>
+    v.lang.toLowerCase().startsWith(langPrefix)
+  );
+
+  // When a specific non-English language is requested (e.g. hi-IN, ta-IN, bn-IN),
+  // prefer native voices for that language first so Hindi/regional TTS sounds natural.
+  if (sameLang.length && langPrefix !== 'en') {
+    const exactMatch = sameLang.filter((v) =>
+      v.lang.toLowerCase().replace('_', '-') === normalizedTarget
+    );
+    const pool = exactMatch.length ? exactMatch : sameLang;
+    for (const hint of agent.voice.preferredVoiceHints) {
+      const hintMatch = pool.find((v) =>
+        v.name.toLowerCase().includes(hint.toLowerCase())
+      );
+      if (hintMatch) return hintMatch;
+    }
+    const index =
+      agent.id === 'instagram'
+        ? 0
+        : agent.id === 'youtube'
+          ? Math.min(1, pool.length - 1)
+          : agent.id === 'thumbnail'
+            ? Math.min(2, pool.length - 1)
+            : Math.min(3, pool.length - 1);
+    return pool[index];
+  }
 
   for (const hint of agent.voice.preferredVoiceHints) {
     const match = voices.find((v) =>
@@ -25,10 +56,6 @@ function pickVoiceForAgent(
     if (match) return match;
   }
 
-  const langPrefix = agent.voice.lang.split('-')[0].toLowerCase();
-  const sameLang = voices.filter((v) =>
-    v.lang.toLowerCase().startsWith(langPrefix)
-  );
   if (sameLang.length) {
     const index =
       agent.id === 'instagram'
@@ -149,13 +176,14 @@ export function useSpeechSynthesis() {
     (
       text: string,
       agent: AgentConfig,
-      options?: { onStart?: () => void; onEnd?: () => void }
+      options?: { onStart?: () => void; onEnd?: () => void; lang?: string }
     ) => {
       if (!supported || !text.trim()) {
         options?.onEnd?.();
         return;
       }
 
+      const targetLang = options?.lang || agent.voice.lang;
       setTtsError(null);
       clearTimers();
 
@@ -164,7 +192,7 @@ export function useSpeechSynthesis() {
         androidOnStartRef.current = options?.onStart ?? null;
         androidOnEndRef.current = options?.onEnd ?? null;
         try {
-          androidBridge.speak(text, agent.voice.pitch, agent.voice.rate, agent.voice.lang);
+          androidBridge.speak(text, agent.voice.pitch, agent.voice.rate, targetLang);
         } catch {
           setTtsError('Could not play agent voice on Android.');
           androidOnEndRef.current = null;
@@ -188,13 +216,13 @@ export function useSpeechSynthesis() {
       };
 
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = agent.voice.lang;
+      utterance.lang = targetLang;
       utterance.pitch = agent.voice.pitch;
       utterance.rate = agent.voice.rate;
 
       const latestVoices =
         voices.length > 0 ? voices : window.speechSynthesis.getVoices();
-      const selectedVoice = pickVoiceForAgent(latestVoices, agent);
+      const selectedVoice = pickVoiceForAgent(latestVoices, agent, targetLang);
       if (selectedVoice) {
         utterance.voice = selectedVoice;
       }
@@ -246,7 +274,7 @@ export function useSpeechSynthesis() {
         window.speechSynthesis.speaking || window.speechSynthesis.pending;
       if (wasBusy) {
         window.speechSynthesis.cancel();
-        pendingTimerRef.current = window.setTimeout(enqueue, 65);
+        pendingTimerRef.current = window.setTimeout(enqueue, 35);
       } else {
         enqueue();
       }

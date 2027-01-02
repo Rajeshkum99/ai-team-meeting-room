@@ -43,6 +43,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private LinearLayout errorOverlay;
     private TextToSpeech tts;
     private boolean ttsReady = false;
+    private String lastTtsLang = "";
     private SpeechRecognizer speechRecognizer;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private int utteranceCounter = 0;
@@ -310,7 +311,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, (lang != null && !lang.isEmpty()) ? lang : "en-US");
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, (lang != null && !lang.isEmpty()) ? lang : "hi-IN");
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
 
@@ -351,6 +352,16 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                 if (tts == null || !ttsReady || text == null || text.trim().isEmpty()) {
                     emitTtsCallback("end");
                     return;
+                }
+                String requestedLang = (lang != null && !lang.trim().isEmpty()) ? lang.trim() : "hi-IN";
+                if (!requestedLang.equalsIgnoreCase(lastTtsLang)) {
+                    Locale targetLocale = Locale.forLanguageTag(requestedLang);
+                    int langRes = tts.setLanguage(targetLocale);
+                    if (langRes == TextToSpeech.LANG_MISSING_DATA
+                            || langRes == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        tts.setLanguage(Locale.US);
+                    }
+                    lastTtsLang = requestedLang;
                 }
                 tts.setPitch((float) Math.max(0.5, Math.min(2.0, pitch)));
                 tts.setSpeechRate((float) Math.max(0.5, Math.min(2.0, rate)));

@@ -13,6 +13,13 @@ import { useSpeechSynthesis } from './hooks/useSpeechSynthesis';
 import { buildDemoReply, streamDemoReply } from './lib/demoService';
 import { streamGeminiReply } from './lib/geminiService';
 import { humanizeText } from './lib/igToolkit';
+import {
+  cycleQuickLanguage,
+  getLanguageOption,
+  getSttLang,
+  getTtsLang,
+  resolveReplyLanguage,
+} from './lib/language';
 import { routePrompt } from './lib/router';
 import { loadSettings, saveSettings, type MeetingSettings } from './lib/storage';
 import { type AgentActivityState } from './components/AgentCard';
@@ -28,7 +35,7 @@ import { SettingsDrawer } from './components/SettingsDrawer';
 
 const MEETING_TITLE = 'Team update meeting';
 const INITIAL_CAPTION =
-  'Sir... tap any agent card or say their name (Instagram, YouTube, Thumbnail, Editor) to begin.';
+  'Sir... tap any agent card or speak in हिन्दी, Hinglish, or English (Instagram, YouTube, Thumbnail, Editor).';
 
 export function App() {
   const [settings, setSettings] = useState<MeetingSettings>(() => loadSettings());
@@ -89,13 +96,23 @@ export function App() {
 
       const agent = AGENT_MAP[targetAgentId];
       const currentSettings = settingsRef.current;
+      const resolvedLang = resolveReplyLanguage(userMessage, currentSettings.language);
+      const replyTtsLang = getTtsLang(
+        options?.greetingOnly ? currentSettings.language : resolvedLang
+      );
+      const greetingText =
+        currentSettings.language === 'hi-IN'
+          ? agent.greetingHi
+          : currentSettings.language === 'hinglish'
+            ? agent.greetingHinglish
+            : agent.greetingLine;
       const useGemini =
         !options?.greetingOnly && Boolean(currentSettings.apiKey.trim());
 
       setSelectedAgentId(targetAgentId);
       setActiveAgentId(targetAgentId);
       setActiveState('thinking');
-      setCaptionText('Sir...');
+      setCaptionText(resolvedLang === 'hi-IN' ? 'सर...' : 'Sir...');
 
       let accumulated = '';
       let streamStarted = false;
@@ -121,7 +138,7 @@ export function App() {
             if (turnIdRef.current === currentTurnId) {
               startListeningRef.current();
             }
-          }, 180);
+          }, 80);
         }
       };
 
@@ -133,7 +150,7 @@ export function App() {
 
       const scheduleSafety = (textLength: number) => {
         if (safetyTimer !== null) window.clearTimeout(safetyTimer);
-        const safetyMs = Math.min(20000, Math.max(4000, textLength * 95));
+        const safetyMs = Math.min(18000, Math.max(3200, textLength * 85));
         safetyTimer = window.setTimeout(finishTurnOnce, safetyMs);
       };
 
@@ -153,6 +170,8 @@ export function App() {
           const result = await streamGeminiReply({
             apiKey: currentSettings.apiKey.trim(),
             model: currentSettings.model,
+            language: currentSettings.language,
+            resolvedLanguage: resolvedLang,
             agent,
             userMessage,
             previousInteractionId: interactionIdsRef.current[targetAgentId],
@@ -179,6 +198,7 @@ export function App() {
           setTurnCount((count) => count + 1);
           if (currentSettings.ttsEnabled && accumulated.trim()) {
             tts.speak(accumulated, agent, {
+              lang: replyTtsLang,
               onEnd: () => {
                 speechDone = true;
                 maybeFinish();
@@ -187,7 +207,7 @@ export function App() {
             scheduleSafety(accumulated.length);
           } else {
             speechDone = true;
-            window.setTimeout(finishTurnOnce, 800);
+            window.setTimeout(finishTurnOnce, 350);
           }
         } else {
           // Compute Demo reply synchronously so speech starts INSIDE the user gesture
@@ -195,11 +215,13 @@ export function App() {
             agent,
             userMessage,
             turnCountRef.current,
-            options?.greetingOnly ? agent.greetingLine : undefined
+            options?.greetingOnly ? greetingText : undefined,
+            resolvedLang
           );
           if (currentSettings.ttsEnabled && plannedText.trim()) {
             setActiveState('speaking');
             tts.speak(plannedText, agent, {
+              lang: replyTtsLang,
               onEnd: () => {
                 speechDone = true;
                 maybeFinish();
@@ -211,6 +233,7 @@ export function App() {
             agent,
             userMessage,
             turnCount: turnCountRef.current,
+            resolvedLanguage: resolvedLang,
             signal: controller.signal,
             onDelta: appendChunk,
             fixedText: plannedText,
@@ -219,7 +242,7 @@ export function App() {
           streamDone = true;
           setTurnCount((count) => count + 1);
           if (!currentSettings.ttsEnabled) {
-            window.setTimeout(finishTurnOnce, 800);
+            window.setTimeout(finishTurnOnce, 350);
           } else {
             maybeFinish();
           }
@@ -231,13 +254,20 @@ export function App() {
         }
         const errorLabel =
           err instanceof Error ? err.message.slice(0, 72) : 'connection issue';
-        const fallbackText = buildDemoReply(agent, userMessage, turnCountRef.current);
+        const fallbackText = buildDemoReply(
+          agent,
+          userMessage,
+          turnCountRef.current,
+          undefined,
+          resolvedLang
+        );
         accumulated = `Sir, Gemini live call failed (${errorLabel}). `;
         setCaptionText(accumulated);
         streamStarted = true;
         setActiveState('speaking');
         if (currentSettings.ttsEnabled) {
           tts.speak(fallbackText, agent, {
+            lang: replyTtsLang,
             onEnd: () => {
               speechDone = true;
               maybeFinish();
@@ -250,6 +280,7 @@ export function App() {
             agent,
             userMessage,
             turnCount: turnCountRef.current,
+            resolvedLanguage: resolvedLang,
             signal: controller.signal,
             fixedText: fallbackText,
             onDelta: (chunk) => {
@@ -262,7 +293,7 @@ export function App() {
           streamDone = true;
           setTurnCount((count) => count + 1);
           if (!currentSettings.ttsEnabled) {
-            window.setTimeout(finishTurnOnce, 800);
+            window.setTimeout(finishTurnOnce, 350);
           } else {
             maybeFinish();
           }
@@ -283,6 +314,7 @@ export function App() {
   );
 
   const recognition = useSpeechRecognition({
+    lang: getSttLang(settings.language),
     onFinalTranscript: (transcript) => handleUserInput(transcript, true),
   });
 
@@ -329,15 +361,29 @@ export function App() {
     saveSettings(next);
   };
 
+  const handleCycleLanguage = () => {
+    const nextLang = cycleQuickLanguage(settings.language);
+    const next = { ...settings, language: nextLang };
+    setSettings(next);
+    saveSettings(next);
+  };
+
   const handleTestVoice = (agent: AgentConfig) => {
     tts.unlock();
     cancelActiveTurn();
     voiceSessionRef.current = false;
+    const sampleText =
+      settings.language === 'hi-IN'
+        ? agent.greetingHi
+        : settings.language === 'hinglish'
+          ? agent.greetingHinglish
+          : agent.greetingLine;
     setSelectedAgentId(agent.id);
     setActiveAgentId(agent.id);
     setActiveState('speaking');
-    setCaptionText(agent.greetingLine);
-    tts.speak(agent.greetingLine, agent, {
+    setCaptionText(sampleText);
+    tts.speak(sampleText, agent, {
+      lang: getTtsLang(settings.language),
       onEnd: () => {
         setActiveAgentId(null);
         setActiveState('idle');
@@ -427,6 +473,8 @@ export function App() {
               cameraError={cameraError}
               reactions={reactions}
               modeLabel={modeLabel}
+              languageLabel={getLanguageOption(settings.language).shortLabel}
+              onCycleLanguage={handleCycleLanguage}
             />
 
             <AgentGrid

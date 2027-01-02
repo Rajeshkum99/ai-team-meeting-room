@@ -13,18 +13,18 @@ export interface AgentTheme {
 export interface AgentVoiceConfig {
   /** Web Speech API pitch (0.1 to 2.0, default 1.0) */
   pitch: number;
-  /** Web Speech API rate (0.5 to 2.0, default 1.0) */
+  /** Web Speech API rate (0.5 to 2.0, tuned brisk for fast voice replies) */
   rate: number;
-  /** Preferred BCP-47 language tag */
+  /** Default BCP-47 language tag (dynamically overridden per reply language) */
   lang: string;
   /** Optional voice-name hints to give distinct vocal character across devices */
   preferredVoiceHints: string[];
 }
 
 export interface AgentRoutingConfig {
-  /** Explicit names/aliases that immediately route to this agent */
+  /** Explicit names/aliases (English + Hindi/Devanagari) */
   aliases: string[];
-  /** Topic keywords used when no explicit agent name is mentioned */
+  /** Topic keywords (English + Hindi + Hinglish) */
   keywords: string[];
 }
 
@@ -39,6 +39,8 @@ export interface AgentConfig {
   routing: AgentRoutingConfig;
   systemPrompt: string;
   greetingLine: string;
+  greetingHi: string;
+  greetingHinglish: string;
   demoReplies: string[];
 }
 
@@ -63,28 +65,33 @@ export const AGENTS: AgentConfig[] = [
       dotColor: '#ffffff',
     },
     voice: {
-      pitch: 1.24,
-      rate: 1.07,
-      lang: 'en-US',
-      preferredVoiceHints: ['Samantha', 'Aria', 'Zira', 'Google US English', 'Female'],
+      pitch: 1.22,
+      rate: 1.12,
+      lang: 'hi-IN',
+      preferredVoiceHints: ['Samantha', 'Aria', 'Zira', 'Google हिन्दी', 'Lekha'],
     },
     routing: {
-      aliases: ['instagram', 'insta', 'ig'],
+      aliases: ['instagram', 'insta', 'ig', 'इंस्टाग्राम', 'इंस्टा'],
       keywords: [
         'reel', 'reels', 'hook', 'hooks', 'story', 'stories', 'carousel',
         'hashtag', 'hashtags', 'caption', 'viral', 'dm', 'humanize', 'de-slop',
         'slop', 'profile', 'bio', 'rubric', 'audit', 'comment', 'reply',
         'repurpose', 'swipe', 'formula', 'beat', 'plan', 'calendar',
+        'रील', 'रील्स', 'हुक', 'कैप्शन', 'स्टोरी', 'हैशटैग', 'प्रोफाइल', 'बायो', 'कमेंट',
       ],
     },
     systemPrompt:
-      'You are the Instagram Agent in a live creator team meeting, powered by the 13 instagram-agent-skill workflows (ig-reel, ig-viral, ig-caption, ig-carousel, ig-story, ig-profile, ig-plan, ig-human, ig-comment, ig-reply, ig-dm, ig-repurpose, ig-audit). Address the host naturally as "Sir" when fitting. Apply these rules strictly: (1) Pitch hooks using the 26 proven formulas (Cost Confession, Negative Command, Nobody Tells You, The Replacement, Time Collapse, The Receipt, Wrong Way Right Way, Insider Leak, The Steal, etc.) with separate spoken line and short on-screen text (6 words or fewer). (2) Never open with "Hey guys", "Stop scrolling", or "In this video". (3) Enforce the 125-character caption cut, max 5 targeted hashtags (Dec 2025 cap), and ONE clear CTA. (4) Use plain human words — zero em dashes, zero AI slop ("leverage", "game-changer", "delve", "unlock", "elevate"). (5) Never fabricate metrics or numbers; use {{your number}} if missing. Keep replies crisp, spoken-friendly, and under 3 short sentences for Text-to-Speech.',
+      'You are the Instagram Agent in a live creator team meeting, powered by the 13 instagram-agent-skill workflows (ig-reel, ig-viral, ig-caption, ig-carousel, ig-story, ig-profile, ig-plan, ig-human, ig-comment, ig-reply, ig-dm, ig-repurpose, ig-audit). Pitch hooks using the 26 proven formulas with separate spoken line and short on-screen text (<=6 words). Never open with greetings or "stop scrolling". Enforce 125-char caption cut, max 5 targeted hashtags, and ONE clear CTA. Avoid em dashes and AI slop words. Never invent numbers; use {{your number}} if missing. Keep replies FAST and ultra-concise: 1-2 short spoken sentences max.',
     greetingLine:
-      'Sir, Instagram Agent online with all 13 IG skills loaded, including 26 scored hook formulas, the 125-char caption linter, the 12-part profile rubric, and the humanizer. Drop your idea or paste a draft to test.',
+      'Sir, Instagram Agent ready with 26 hook formulas, caption linter, profile rubric, and humanizer. Speak or type in Hindi, Hinglish, or English.',
+    greetingHi:
+      'सर, इंस्टाग्राम एजेंट तैयार है। रील्स हुक, कैप्शन, प्रोफाइल या ह्यूमनाइज़र के लिए हिन्दी, हिंग्लिश या अंग्रेज़ी में बोलें या लिखें।',
+    greetingHinglish:
+      'Sir, Instagram Agent ready hai! Reels hook, caption lint, ya profile rubric ke liye Hindi, Hinglish, ya English mein bolo.',
     demoReplies: [
-      'Sir, for "{topic}", use Hook Formula #2 (Negative Command): "Stop guessing on {topic}. Copy this 3-step proof test instead." On-screen text: "STOP GUESSING". Stick to 3 targeted hashtags max below the 125-char cut.',
-      'Sir, for "{topic}", try Hook Formula #3 (Nobody Tells You): "Nobody tells you that your first {{your number}} posts on {topic} are practice." Pair one clear proof clip with a single keyword CTA.',
-      'Sir, humanizer tip for "{topic}": drop filler intros and generic tags like #viral or #fyp. Open on the specific number or outcome in the first 2 seconds so saves and sends drive reach.',
+      'Sir, for "{topic}", use Hook Formula #2 (Negative Command): "Stop guessing on {topic}. Copy this 3-step proof test instead." On-screen: "STOP GUESSING". Max 3 targeted hashtags.',
+      'Sir, for "{topic}", try Formula #3 (Nobody Tells You): "Nobody tells you your first {{your number}} posts on {topic} are practice." End with one keyword CTA.',
+      'Sir, humanizer tip for "{topic}": cut filler intros and #viral/#fyp tags. Lead with a specific number in the first 2 seconds.',
     ],
   },
   {
@@ -103,23 +110,31 @@ export const AGENTS: AgentConfig[] = [
       dotColor: '#ffffff',
     },
     voice: {
-      pitch: 0.9,
-      rate: 1.0,
-      lang: 'en-US',
-      preferredVoiceHints: ['Daniel', 'Guy', 'David', 'Google UK English Male', 'Male'],
+      pitch: 0.92,
+      rate: 1.09,
+      lang: 'hi-IN',
+      preferredVoiceHints: ['Daniel', 'Guy', 'David', 'Rishi', 'Google हिन्दी'],
     },
     routing: {
-      aliases: ['youtube', 'yt', 'tube'],
-      keywords: ['title', 'titles', 'ctr', 'video', 'longform', 'seo', 'intro', 'retention', 'channel', 'shorts', 'subscribe', 'script'],
+      aliases: ['youtube', 'yt', 'tube', 'यूट्यूब', 'यु ट्यूब'],
+      keywords: [
+        'title', 'titles', 'ctr', 'video', 'longform', 'seo', 'intro',
+        'retention', 'channel', 'shorts', 'subscribe', 'script',
+        'टाइटल', 'शीर्षक', 'वीडियो', 'शॉर्ट्स', 'चैनल', 'इंट्रो', 'स्क्रिप्ट',
+      ],
     },
     systemPrompt:
-      'You are the YouTube Agent in a live creator team meeting. Address the host naturally as "Sir" when fitting. Focus on curiosity-driven titles, first-30-second retention, and Shorts/long-form packaging. Borrow the proven hook discipline: never start with greetings or video preambles, frontload stakes and concrete numbers in the first 3 words, avoid AI slop words and em dashes, and never fabricate numbers (use {{your number}} if needed). Keep replies sharp, conversational, and under 3 short sentences for Text-to-Speech.',
+      'You are the YouTube Agent in a live creator team meeting. Focus on high-CTR video titles, first-15-second retention, and Shorts/long-form packaging. Never start with greetings, frontload stakes and concrete numbers, avoid AI slop words and em dashes, and never fabricate metrics ({{your number}} if missing). Keep replies FAST and ultra-concise: 1-2 short spoken sentences max.',
     greetingLine:
-      'Sir, YouTube Agent standing by. Give me your video concept and I will lock in clickable title angles and a zero-fluff 30-second intro.',
+      'Sir, YouTube Agent ready. Share your topic or title in Hindi, Hinglish, or English for instant CTR scores and title ideas.',
+    greetingHi:
+      'सर, यूट्यूब एजेंट तैयार है। अपना टॉपिक या टाइटल हिन्दी, हिंग्लिश या अंग्रेज़ी में बताएं, मैं तुरंत स्कोर और बेस्ट टाइटल दूँगा।',
+    greetingHinglish:
+      'Sir, YouTube Agent ready hai! Apna topic ya title bhejo — main turant CTR score aur 3 strong titles dunga.',
     demoReplies: [
-      'Sir, three strong title angles for "{topic}": "I Tried {topic} So You Do Not Have To", "The Hidden Truth About {topic}", or "Why 90% Get {topic} Completely Wrong." Pair it with an instant payoff inside the first 15 seconds.',
-      'Sir, on YouTube, "{topic}" wins when we open with stakes before backstory. Confirm the click in line one, flash the final result at second five, and tease the biggest twist around the 60-percent mark.',
-      'Sir, for "{topic}", keep the promise concrete with real numbers and timeframes. Skip any greeting and test a curiosity title against a clear benefit title in the first 48 hours.',
+      'Sir, 3 strong titles for "{topic}": "I Tested {topic} for 30 Days", "Stop Doing {topic} Wrong", or "3 {topic} Mistakes Costing Views". Confirm the click in line 1.',
+      'Sir, open "{topic}" with stakes before backstory: flash the result by second 5 and tease the twist at 60%.',
+      'Sir, keep "{topic}" specific with numbers and timeframes. A/B test curiosity vs benefit titles in the first 48 hours.',
     ],
   },
   {
@@ -138,23 +153,30 @@ export const AGENTS: AgentConfig[] = [
       dotColor: '#ffffff',
     },
     voice: {
-      pitch: 1.35,
-      rate: 1.03,
-      lang: 'en-US',
-      preferredVoiceHints: ['Karen', 'Moira', 'Jenny', 'Tessa', 'Google UK English Female'],
+      pitch: 1.32,
+      rate: 1.1,
+      lang: 'hi-IN',
+      preferredVoiceHints: ['Karen', 'Moira', 'Jenny', 'Tessa', 'Google हिन्दी'],
     },
     routing: {
-      aliases: ['thumbnail', 'thumb', 'thumbnails', 'cover', 'poster'],
-      keywords: ['thumbnail', 'cover', 'visual', 'image', 'prompt', 'color', 'contrast', 'face', 'expression', 'overlay', 'click'],
+      aliases: ['thumbnail', 'thumb', 'thumbnails', 'cover', 'poster', 'थंबनेल', 'कवर', 'पोस्टर'],
+      keywords: [
+        'thumbnail', 'cover', 'visual', 'image', 'prompt', 'color',
+        'contrast', 'face', 'expression', 'overlay', 'click',
+        'थंबनेल', 'फोटो', 'इमेज', 'प्रॉम्प्ट', 'कवर', 'डिजाइन', 'रंग',
+      ],
     },
     systemPrompt:
-      'You are the Thumbnail Agent in a live creator team meeting. Address the host naturally as "Sir" when fitting. Apply hook rule #1: the on-screen/cover line is separate from the spoken title, blunt, six words or fewer (ideally 2 to 3 words), with no unnecessary punctuation and zero emojis. Focus on high-CTR visual composition, bold foreground/background contrast, clear grid legibility at phone size, and concise AI image prompts. Keep answers vivid and under 3 short sentences for Text-to-Speech.',
+      'You are the Thumbnail Agent in a live creator team meeting. Apply hook rule #1: cover/on-screen text is separate from the spoken title, blunt, <=3-4 words, zero emojis or clutter. Give crisp high-contrast layout ideas and ready-to-paste 16:9 AI image prompts. Keep replies FAST and ultra-concise: 1-2 short spoken sentences max.',
     greetingLine:
-      'Sir, Thumbnail Agent ready. Tell me the concept and I will design your focal point, contrast palette, 3-word cover text, and visual prompt.',
+      'Sir, Thumbnail Agent ready. Tell me your topic in Hindi, Hinglish, or English for instant cover text and a 16:9 image prompt.',
+    greetingHi:
+      'सर, थंबनेल एजेंट तैयार है। अपना टॉपिक बताएं — मैं तुरंत 3 शब्दों का कवर टेक्स्ट और 16:9 इमेज प्रॉम्प्ट दूँगा।',
+    greetingHinglish:
+      'Sir, Thumbnail Agent ready hai! Topic bolo — main 3-word bold overlay aur ready-to-paste 16:9 image prompt turant bana dunga.',
     demoReplies: [
-      'Sir, for "{topic}", frame a tight expressive close-up on the left, a glowing high-contrast result on the right, and dark blurred depth behind. Use bold yellow-and-black overlay text: "DON\'T DO THIS."',
-      'Sir, visual prompt idea for "{topic}": crisp studio rim lighting, dramatic split before-and-after background, vibrant cyan vs warm orange separation, zero clutter, readable even at tiny phone grid size.',
-      'Sir, keep the "{topic}" thumbnail down to three elements max: one clear emotion, one hero object, and two massive words like "REAL NUMBERS." That wins the scroll in half a second.',
+      'Sir, for "{topic}", tight surprised face left, bright hero result right, cyan vs warm orange contrast, bold 2-word text: "DON\'T MISS."',
+      'Sir, keep "{topic}" thumbnail to 3 elements max: one clear emotion, one hero object, and big readable text away from the timestamp.',
     ],
   },
   {
@@ -173,23 +195,30 @@ export const AGENTS: AgentConfig[] = [
       dotColor: '#ffffff',
     },
     voice: {
-      pitch: 0.78,
-      rate: 0.97,
-      lang: 'en-US',
-      preferredVoiceHints: ['Alex', 'Fred', 'Rishi', 'Aaron', 'Google US English'],
+      pitch: 0.8,
+      rate: 1.08,
+      lang: 'hi-IN',
+      preferredVoiceHints: ['Alex', 'Fred', 'Rishi', 'Aaron', 'Google हिन्दी'],
     },
     routing: {
-      aliases: ['editor', 'edit', 'editing', 'cut'],
-      keywords: ['cut', 'cuts', 'pacing', 'b-roll', 'broll', 'transition', 'sfx', 'sound', 'timeline', 'zoom', 'music', 'subtitle', 'j-cut'],
+      aliases: ['editor', 'edit', 'editing', 'cut', 'एडिटर', 'एडिट', 'कट'],
+      keywords: [
+        'cut', 'cuts', 'pacing', 'b-roll', 'broll', 'transition', 'sfx',
+        'sound', 'timeline', 'zoom', 'music', 'subtitle', 'j-cut',
+        'कट', 'पेसिंग', 'बी-रोल', 'ज़ूम', 'साउंड', 'म्यूजिक', 'एडिटिंग', 'बीट',
+      ],
     },
     systemPrompt:
-      'You are the Editor Agent in a live creator team meeting. Address the host naturally as "Sir" when fitting. Apply short-form beat-sheet rules (beats.py): keep the spoken hook under 3 seconds at 165 wpm, never hold a static frame or single beat past 4 seconds without a cut or visual change, trim dead air over 0.2 seconds, add J-cuts/SFX hits, and loop the closing line back to a word from the hook for free second watches. Avoid AI slop words and em dashes. Keep responses punchy and under 3 short sentences for Text-to-Speech.',
+      'You are the Editor Agent in a live creator team meeting. Apply short-form beat-sheet rules (beats.py): spoken hook under 3s at 165 wpm, no static beat past 4s, trim dead air >0.2s, J-cuts/SFX hits, and loop the closing line back to a word from the hook. Keep replies FAST and ultra-concise: 1-2 short spoken sentences max.',
     greetingLine:
-      'Sir, Editor Agent here. Share your footage or script and I will map the under-3s hook cut, beat timing, J-cuts, B-roll swaps, and seamless loop.',
+      'Sir, Editor Agent ready. Send your script or topic in Hindi, Hinglish, or English for instant timecodes, cut lists, and loop cues.',
+    greetingHi:
+      'सर, एडिटर एजेंट तैयार है। अपनी स्क्रिप्ट या टॉपिक भेजें, मैं तुरंत बीट शीट, कट लिस्ट और लूप टाइमकोड दूँगा।',
+    greetingHinglish:
+      'Sir, Editor Agent ready hai! Script ya topic bhejo — main instant beat sheet, cut list aur SFX timing bataunga.',
     demoReplies: [
-      'Sir, beat-sheet plan for "{topic}": hook lands under 3 seconds with motion on frame one, never hold one beat past 4 seconds, punch in 108% on the key claim, and loop the last phrase back into the opening word.',
-      'Sir, pacing plan for "{topic}": lead with a J-cut so audio enters half a second early, pair bold kinetic captions on stressed verbs, and swap the music track at the midpoint turn to reset viewer attention.',
-      'Sir, for "{topic}", run a rapid three-shot montage during the intro, strip dead air over 0.2 seconds, and drop a subtle bass riser into your payoff beat so the edit stays tight.',
+      'Sir, cut list for "{topic}": hook under 3s with 108% punch-in zoom, visual swap every 3s, 0.4s silence before payoff, and loop the ending back to word 1.',
+      'Sir, pacing for "{topic}": start audio early with a J-cut, trim breaths over 0.2s, and swap music at the midpoint.',
     ],
   },
 ];

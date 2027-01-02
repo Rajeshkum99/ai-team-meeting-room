@@ -69,12 +69,18 @@ function isSecureContextForMic(): boolean {
 
 interface UseSpeechRecognitionOptions {
   onFinalTranscript: (transcript: string) => void;
+  lang?: string;
 }
 
-export function useSpeechRecognition({ onFinalTranscript }: UseSpeechRecognitionOptions) {
+export function useSpeechRecognition({
+  onFinalTranscript,
+  lang = 'hi-IN',
+}: UseSpeechRecognitionOptions) {
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const onFinalRef = useRef(onFinalTranscript);
   onFinalRef.current = onFinalTranscript;
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const manualStopRef = useRef(false);
 
   const hasAndroidBridge = Boolean(getAndroidBridge());
@@ -150,12 +156,13 @@ export function useSpeechRecognition({ onFinalTranscript }: UseSpeechRecognition
   }, []);
 
   const startListening = useCallback(() => {
+    const targetLang = langRef.current || 'hi-IN';
     const bridge = getAndroidBridge();
     if (bridge?.startListening) {
       manualStopRef.current = false;
       setError(null);
       try {
-        bridge.startListening('en-US');
+        bridge.startListening(targetLang);
         return true;
       } catch (err) {
         setIsListening(false);
@@ -191,7 +198,7 @@ export function useSpeechRecognition({ onFinalTranscript }: UseSpeechRecognition
     }
 
     const recognition = new Ctor();
-    recognition.lang = 'en-US';
+    recognition.lang = targetLang;
     recognition.continuous = false;
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
