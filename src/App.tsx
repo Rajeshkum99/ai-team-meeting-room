@@ -207,7 +207,7 @@ export function App() {
             scheduleSafety(accumulated.length);
           } else {
             speechDone = true;
-            window.setTimeout(finishTurnOnce, 350);
+            window.setTimeout(finishTurnOnce, 1600);
           }
         } else {
           // Compute Demo reply synchronously so speech starts INSIDE the user gesture
@@ -242,7 +242,7 @@ export function App() {
           streamDone = true;
           setTurnCount((count) => count + 1);
           if (!currentSettings.ttsEnabled) {
-            window.setTimeout(finishTurnOnce, 350);
+            window.setTimeout(finishTurnOnce, 1600);
           } else {
             maybeFinish();
           }
@@ -293,7 +293,7 @@ export function App() {
           streamDone = true;
           setTurnCount((count) => count + 1);
           if (!currentSettings.ttsEnabled) {
-            window.setTimeout(finishTurnOnce, 350);
+            window.setTimeout(finishTurnOnce, 1600);
           } else {
             maybeFinish();
           }

@@ -43,7 +43,7 @@ export function CaptionBar({
     >
       <div className="mb-1 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <AgentAvatarIcon agent={agent} size="sm" active={isStreaming} />
+          <AgentAvatarIcon agent={agent} size="sm" active={isStreaming} activity={activity} />
           <span className="truncate text-[12.5px] font-medium text-white">
             {agent.name}
           </span>
@@ -57,9 +57,14 @@ export function CaptionBar({
           )}
           {activity === 'speaking' && (
             <span
-              className="text-[11px] font-medium"
+              className="inline-flex items-center gap-1.5 text-[11px] font-medium"
               style={{ color: agent.theme.textAccent }}
             >
+              <span className="inline-flex h-2.5 items-end gap-[2px]" aria-hidden="true">
+                <span className="eq-bar h-full w-[2px] rounded-full" style={{ backgroundColor: agent.theme.borderActive }} />
+                <span className="eq-bar h-full w-[2px] rounded-full" style={{ backgroundColor: agent.theme.borderActive }} />
+                <span className="eq-bar h-full w-[2px] rounded-full" style={{ backgroundColor: agent.theme.borderActive }} />
+              </span>
               Speaking
             </span>
           )}

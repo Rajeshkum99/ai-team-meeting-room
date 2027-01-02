@@ -100,16 +100,78 @@ dialog::backdrop {
   }
 }
 
-/* Agent active ring glow pulse */
+/* Agent active ring glow pulse + expanding sonar ripple */
 @keyframes agent-ring-pulse {
   0%,
   100% {
-    opacity: 0.78;
-    transform: scale(1);
+    opacity: 0.75;
+    transform: scale(0.99);
   }
   50% {
     opacity: 1;
-    transform: scale(1.012);
+    transform: scale(1.045);
+  }
+}
+
+@keyframes agent-sonar-expand {
+  0% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.32);
+  }
+}
+
+@keyframes badge-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes avatar-talk-bob {
+  0%,
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-3.5px) scale(1.05) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-1px) scale(1.02) rotate(0.5deg);
+  }
+  75% {
+    transform: translateY(-4px) scale(1.06) rotate(1.5deg);
+  }
+}
+
+@keyframes avatar-think-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+@keyframes eq-bar-dance {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
   }
 }
 
@@ -117,23 +179,37 @@ dialog::backdrop {
   opacity: 0.92;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .agent-glow-ring-animated {
-    animation: agent-ring-pulse 1.8s ease-in-out infinite;
-  }
-  .avatar-talking {
-    animation: avatar-talk-bob 1.15s ease-in-out infinite;
-  }
+.agent-glow-ring-animated {
+  animation: agent-ring-pulse 1.15s ease-in-out infinite;
 }
 
-@keyframes avatar-talk-bob {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-  50% {
-    transform: translateY(-2px) scale(1.03);
-  }
+.agent-sonar-ring {
+  animation: agent-sonar-expand 1.35s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.avatar-talking {
+  animation: avatar-talk-bob 0.95s ease-in-out infinite;
+  will-change: transform;
+}
+
+.avatar-thinking {
+  animation: avatar-think-pulse 0.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.badge-pop {
+  animation: badge-pop-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.eq-bar {
+  transform-origin: bottom center;
+  animation: eq-bar-dance 0.65s ease-in-out infinite;
+}
+.eq-bar:nth-child(2) {
+  animation-delay: 0.14s;
+}
+.eq-bar:nth-child(3) {
+  animation-delay: 0.28s;
 }
 
 /* Three-dot speaking/thinking wave indicator */
@@ -141,28 +217,33 @@ dialog::backdrop {
   0%,
   60%,
   100% {
-    opacity: 0.35;
+    opacity: 0.45;
     transform: translateY(0) scale(0.85);
   }
   30% {
     opacity: 1;
-    transform: translateY(-2.5px) scale(1);
+    transform: translateY(-3px) scale(1.08);
   }
 }
 
 .speaking-dot {
-  opacity: 0.85;
+  opacity: 0.9;
+  animation: dot-wave 0.9s ease-in-out infinite;
+}
+.speaking-dot:nth-child(2) {
+  animation-delay: 0.14s;
+}
+.speaking-dot:nth-child(3) {
+  animation-delay: 0.28s;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .speaking-dot {
-    animation: dot-wave 1.15s ease-in-out infinite;
+@media (prefers-reduced-motion: reduce) {
+  .agent-sonar-ring {
+    display: none;
   }
-  .speaking-dot:nth-child(2) {
-    animation-delay: 0.16s;
-  }
-  .speaking-dot:nth-child(3) {
-    animation-delay: 0.32s;
+  .avatar-talking,
+  .avatar-thinking {
+    animation-duration: 2.2s;
   }
 }
 
