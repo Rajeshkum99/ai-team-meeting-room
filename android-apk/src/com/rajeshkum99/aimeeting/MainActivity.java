@@ -3,6 +3,7 @@ package com.rajeshkum99.aimeeting;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -37,6 +38,9 @@ import java.util.Locale;
 
 public class MainActivity extends Activity implements TextToSpeech.OnInitListener {
     private static final String APP_URL = "https://rajeshkum99.github.io/ai-team-meeting-room/";
+    private static final String PREFS_NAME = "ai_meeting_prefs";
+    private static final String KEY_LAST_VERSION = "last_version_code";
+    private static final int APP_VERSION_CODE = 2;
     private static final int REQ_PERMISSIONS = 1001;
 
     private WebView webView;
@@ -80,7 +84,18 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
         tts = new TextToSpeech(this, this);
         requestMediaPermissionsIfNeeded();
-        webView.loadUrl(APP_URL);
+
+        // Refresh stale HTTP/asset cache once after upgrading the APK,
+        // without clearing localStorage (keeps user's Gemini API key & language).
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        int lastVersion = prefs.getInt(KEY_LAST_VERSION, 0);
+        if (lastVersion != APP_VERSION_CODE) {
+            webView.clearCache(true);
+            prefs.edit().putInt(KEY_LAST_VERSION, APP_VERSION_CODE).apply();
+            webView.loadUrl(APP_URL + "?v=" + APP_VERSION_CODE);
+        } else {
+            webView.loadUrl(APP_URL);
+        }
     }
 
     private LinearLayout buildOfflineOverlay() {
@@ -178,9 +193,24 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     @Override
     public void onInit(int status) {
         if (status == TextToSpeech.SUCCESS) {
-            int langRes = tts.setLanguage(Locale.US);
-            ttsReady = langRes != TextToSpeech.LANG_MISSING_DATA
-                    && langRes != TextToSpeech.LANG_NOT_SUPPORTED;
+            int langRes = tts.setLanguage(Locale.forLanguageTag("hi-IN"));
+            if (langRes != TextToSpeech.LANG_MISSING_DATA
+                    && langRes != TextToSpeech.LANG_NOT_SUPPORTED) {
+                lastTtsLang = "hi-IN";
+                ttsReady = true;
+            } else {
+                int inRes = tts.setLanguage(Locale.forLanguageTag("en-IN"));
+                if (inRes != TextToSpeech.LANG_MISSING_DATA
+                        && inRes != TextToSpeech.LANG_NOT_SUPPORTED) {
+                    lastTtsLang = "en-IN";
+                    ttsReady = true;
+                } else {
+                    int usRes = tts.setLanguage(Locale.US);
+                    lastTtsLang = "en-US";
+                    ttsReady = usRes != TextToSpeech.LANG_MISSING_DATA
+                            && usRes != TextToSpeech.LANG_NOT_SUPPORTED;
+                }
+            }
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override
                 public void onStart(String utteranceId) {
@@ -309,9 +339,14 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             public void onEvent(int eventType, Bundle params) {}
         });
 
+        String chosenLang = (lang != null && !lang.isEmpty()) ? lang : "hi-IN";
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, (lang != null && !lang.isEmpty()) ? lang : "hi-IN");
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, chosenLang);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, chosenLang);
+        intent.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1200L);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 900L);
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
 
@@ -359,7 +394,11 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                     int langRes = tts.setLanguage(targetLocale);
                     if (langRes == TextToSpeech.LANG_MISSING_DATA
                             || langRes == TextToSpeech.LANG_NOT_SUPPORTED) {
-                        tts.setLanguage(Locale.US);
+                        int inRes = tts.setLanguage(Locale.forLanguageTag("en-IN"));
+                        if (inRes == TextToSpeech.LANG_MISSING_DATA
+                                || inRes == TextToSpeech.LANG_NOT_SUPPORTED) {
+                            tts.setLanguage(Locale.US);
+                        }
                     }
                     lastTtsLang = requestedLang;
                 }
